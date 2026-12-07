@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b111e">
+  <meta name="description" content="Scan and solve cubes from 2×2 to 7×7, Pyraminx, Skewb, Ivy Cube, Megaminx, and Square-1.">
+  <title>CubeLab · Puzzle scanner and solver</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24"><path d="m12 2.5 8.2 4.7v9.5L12 21.5l-8.2-4.8V7.2L12 2.5Z"/><path d="m4 7.5 8 4.7 8-4.7m-8 4.7v9m-4.2-16 8.3 4.8v9.1m-12.2-7 8.1 4.7 8.1-4.7"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M14.5 5h-5L7.8 8H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3.8l-1.7-3Z"/><circle cx="12" cy="13.1" r="3.1"/></symbol>
+    <symbol id="icon-scan" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3M7 12h10"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-2.9 2.1-2.9 4m0 2.8h.01"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6.5M4 5v6h6"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m13.5 5.5 5 5M4 20l4.5-.9L20 7.6a2 2 0 0 0 0-2.8l-.8-.8a2 2 0 0 0-2.8 0L4.9 15.5 4 20Z"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-left" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 2.5 14.5 9l7 3-7 2.5-2.5 7-2.5-7L2.5 12l7-3L12 2.5Z"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-classic" viewBox="0 0 44 44">
+      <path class="puzzle-top" fill="currentColor" fill-opacity=".19" d="m22 4 17 9v18L22 40 5 31V13Z"/>
+      <path fill="currentColor" fill-opacity=".15" d="M22 22v18L5 31V13z"/>
+      <path d="m22 4 17 9v18L22 40 5 31V13Z M5 13l17 9 17-9M22 22v18M11 10l17 9v18m-11-30 17 9v18M33 10l-17 9v18m11-30-17 9v18M5 19l17 9 17-9M5 25l17 9 17-9"/>
+    </symbol>
+    <symbol id="icon-pocket" viewBox="0 0 44 44">
+      <path fill="currentColor" fill-opacity=".16" d="m22 4 17 9v18L22 40 5 31V13Z"/>
+      <path fill="currentColor" fill-opacity=".12" d="M22 22v18L5 31V13z"/>
+      <path d="m22 4 17 9v18L22 40 5 31V13Z M5 13l17 9 17-9M22 22v18M13.5 8.5l17 9v18m0-27-17 9v18M5 22l17 9 17-9"/>
+    </symbol>
+    <symbol id="icon-pyramid" viewBox="0 0 44 44">
+      <path fill="currentColor" fill-opacity=".18" d="M24.5 4 4.5 34.5 25.5 40 40 28.5Z"/>
+      <path fill="currentColor" fill-opacity=".15" d="m24.5 4 1 36L4.5 34.5Z"/>
+      <path d="M24.5 4 4.5 34.5 25.5 40 40 28.5Z m0 0 1 36M18 14l17 6.5M11.2 24.5l27 1.2m-30 3.9 17.2 4.5L40 28.5M11.5 36.3l13.7-20m-6.9 22 7-11.7m1.5-14.1 6.3 21.4m-3.3-15.3 7 12.3"/>
+    </symbol>
+    <symbol id="icon-large-cube" viewBox="0 0 44 44">
+      <path fill="currentColor" fill-opacity=".15" d="m22 4 17 9v18L22 40 5 31V13Z"/>
+      <path d="m22 4 17 9v18L22 40 5 31V13Z M5 13l17 9 17-9M22 22v18M9.25 10.75l17 9v18m-12.75-29.25 17 9v18m-12.75-29.25 17 9v18M34.75 10.75l-17 9v18M30.5 8.5l-17 9v18M26.25 6.25l-17 9v18M5 17.5l17 9 17-9M5 22l17 9 17-9M5 26.5l17 9 17-9"/>
+    </symbol>
+    <symbol id="icon-skewb" viewBox="0 0 44 44">
+      <path fill="currentColor" fill-opacity=".18" d="m22 4 17 9v18L22 40 5 31V13Z"/>
+      <path d="m22 4 17 9v18L22 40 5 31V13Z M5 13l17 9 17-9M22 22v18m0-36L5 22l17 18 17-18L22 4ZM13.5 8.5 39 22 13.5 35.5 5 22l25.5-13.5"/>
+    </symbol>
+    <symbol id="icon-ivy" viewBox="0 0 44 44">
+      <path fill="currentColor" fill-opacity=".16" d="m22 4 17 9v18L22 40 5 31V13Z"/>
+      <path d="m22 4 17 9v18L22 40 5 31V13Z M5 13l17 9 17-9M22 22v18M22 4q10 3 0 18Q12 13 22 4ZM5 13q15 6 17 27Q7 32 5 13ZM39 13q-15 6-17 27 15-8 17-27Z"/>
+    </symbol>
+    <symbol id="icon-megaminx" viewBox="0 0 44 44">
+      <path fill="currentColor" fill-opacity=".14" d="m22 3 14 5 5 13-5 14-14 6-14-6-5-14L8 8Z"/>
+      <path d="m22 3 14 5 5 13-5 14-14 6-14-6-5-14L8 8Z M11 15l11-7 11 7-4 14H15Zm0 0L8 8m14 0V3m11 12 3-7m-7 21 7 6m-21-6-7 6m14-6v12M11 15l-8 6m30-6 8 6"/>
+    </symbol>
+    <symbol id="icon-square1" viewBox="0 0 44 44">
+      <path fill="currentColor" fill-opacity=".18" d="m23 4 17 10-4 15-13 11L5 31 4 14Z"/>
+      <path d="m23 4 17 10-4 15-13 11L5 31 4 14Z M4 14l19 11 17-11M23 25v15M4.5 23 23 33l15-10M13 9l10 16 9-16"/>
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="wordmark"><span class="brand-icon"><svg class="icon"><use href="#icon-logo"/></svg></span><span>Cube<span class="brand-accent">Lab</span></span></div>
+      <div class="topbar-actions">
+        <button class="button button-quiet" id="help-button" type="button"><svg class="icon"><use href="#icon-help"/></svg><span>How to scan</span></button>
+        <button class="button button-outline reset-button" id="reset-button" type="button"><svg class="icon"><use href="#icon-reset"/></svg><span>Reset</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="page-intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Puzzle solver<span>.</span></h1>
+        <p>Scan your puzzle, review its colors, and get a step-by-step solution.</p>
+      </div>
+      <div class="private-note"><svg class="icon"><use href="#icon-lock"/></svg><span>Camera stays on your device</span></div>
+    </section>
+
+    <section class="panel puzzle-panel" aria-labelledby="puzzle-title">
+      <h2 id="puzzle-title">Choose a puzzle</h2>
+      <div class="puzzle-options">
+        <button class="puzzle-option classic" type="button" data-puzzle="3x3" aria-pressed="true">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-classic"/></svg></span>
+          <span class="puzzle-copy"><strong>3×3 Cube</strong><span>Classic cube</span></span>
+          <span class="puzzle-radio"></span>
+        </button>
+        <button class="puzzle-option pocket" type="button" data-puzzle="2x2" aria-pressed="false">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-pocket"/></svg></span>
+          <span class="puzzle-copy"><strong>2×2 Cube</strong><span>Pocket cube</span></span>
+          <span class="puzzle-radio"></span>
+        </button>
+        <button class="puzzle-option large-cube" type="button" data-puzzle="4x4" aria-pressed="false">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-large-cube"/></svg></span>
+          <span class="puzzle-copy"><strong>4×4 Cube</strong><span>Rubik’s Revenge</span></span>
+          <span class="puzzle-radio"></span>
+        </button>
+        <button class="puzzle-option large-cube" type="button" data-puzzle="5x5" aria-pressed="false">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-large-cube"/></svg></span>
+          <span class="puzzle-copy"><strong>5×5 Cube</strong><span>Professor’s Cube</span></span>
+          <span class="puzzle-radio"></span>
+        </button>
+        <button class="puzzle-option large-cube" type="button" data-puzzle="6x6" aria-pressed="false">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-large-cube"/></svg></span>
+          <span class="puzzle-copy"><strong>6×6 Cube</strong><span>36 stickers per face</span></span>
+          <span class="puzzle-radio"></span>
+        </button>
+        <button class="puzzle-option large-cube" type="button" data-puzzle="7x7" aria-pressed="false">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-large-cube"/></svg></span>
+          <span class="puzzle-copy"><strong>7×7 Cube</strong><span>49 stickers per face</span></span>
+          <span class="puzzle-radio"></span>
+        </button>
+        <button class="puzzle-option pyramid" type="button" data-puzzle="pyraminx" aria-pressed="false">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-pyramid"/></svg></span>
+          <span class="puzzle-copy"><strong>Pyraminx</strong><span>Triangular puzzle</span></span>
+          <span class="puzzle-radio"></span>
+        </button>
+        <button class="puzzle-option skewb" type="button" data-puzzle="skewb" aria-pressed="false">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-skewb"/></svg></span>
+          <span class="puzzle-copy"><strong>Skewb</strong><span>Corner-turning cube</span></span>
+          <span class="puzzle-radio"></span>
+        </button>
+        <button class="puzzle-option ivy" type="button" data-puzzle="ivy" aria-pressed="false">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-ivy"/></svg></span>
+          <span class="puzzle-copy"><strong>Ivy Cube</strong><span>Curved stickers</span></span>
+          <span class="puzzle-radio"></span>
+        </button>
+        <button class="puzzle-option megaminx" type="button" data-puzzle="megaminx" aria-pressed="false">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-megaminx"/></svg></span>
+          <span class="puzzle-copy"><strong>Megaminx</strong><span>12 pentagonal faces</span></span>
+          <span class="puzzle-radio"></span>
+        </button>
+        <a class="puzzle-option square1" href="./square1.html">
+          <span class="puzzle-icon"><svg class="icon"><use href="#icon-square1"/></svg></span>
+          <span class="puzzle-copy"><strong>Square-1</strong><span>Shape-shifting puzzle</span></span>
+          <svg class="icon puzzle-link-arrow"><use href="#icon-arrow"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel scanner-panel" aria-labelledby="scanner-title">
+        <div class="panel-header scanner-header">
+          <div class="panel-title"><span class="panel-icon"><svg class="icon"><use href="#icon-scan"/></svg></span><div><h2 id="scanner-title">Face scanner</h2><p id="scanner-progress">Face 1 of 6</p></div></div>
+          <div class="segmented" role="group" aria-label="Sticker entry mode">
+            <button id="camera-mode" type="button" aria-pressed="true"><svg class="icon"><use href="#icon-camera"/></svg><span>Camera</span></button>
+            <button id="manual-mode" type="button" aria-pressed="false"><svg class="icon"><use href="#icon-edit"/></svg><span>Manual</span></button>
+          </div>
+        </div>
+        <div class="scan-stage" id="scan-stage">
+          <div class="scan-photo" aria-hidden="true"></div>
+          <video id="camera-video" autoplay muted playsinline aria-label="Live camera view"></video>
+          <div class="scan-grid" id="scan-grid" aria-hidden="true"></div>
+          <div class="scan-target" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="camera-indicator"><i></i><span id="camera-state" role="status">Camera off</span></div>
+          <div class="manual-stage">
+            <span class="manual-stage-icon"><svg class="icon"><use href="#icon-edit"/></svg></span>
+            <strong>Enter colors by hand</strong>
+            <p>Choose a color in Face review, then apply it to the matching stickers.</p>
+          </div>
+        </div>
+        <div id="camera-message" class="feedback" role="status" aria-live="polite" hidden></div>
+        <div class="scanner-controls">
+          <div class="scan-instruction"><svg class="icon"><use href="#icon-info"/></svg><p id="scan-instruction">Hold one face flat against the guide, then capture it.</p></div>
+          <div class="scanner-actions">
+            <button class="button button-outline" id="example-button" type="button"><svg class="icon"><use href="#icon-spark"/></svg>Try example</button>
+            <button class="button button-primary" id="camera-button" type="button"><svg class="icon"><use href="#icon-camera"/></svg><span id="camera-button-label">Start camera</span></button>
+            <button class="button button-primary" id="capture-button" type="button" hidden><svg class="icon"><use href="#icon-scan"/></svg>Capture face</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel review-panel" aria-labelledby="review-title">
+        <div class="panel-header">
+          <div class="panel-title"><span class="panel-icon"><svg class="icon"><use href="#icon-grid"/></svg></span><div><h2 id="review-title">Face review</h2><p>Check each face before solving</p></div></div>
+          <span class="count-badge" id="faces-count" aria-live="polite">0 of 6</span>
+        </div>
+        <div id="face-list" class="face-list" aria-label="Puzzle faces"></div>
+        <div class="review-divider"></div>
+        <div class="editor-heading"><div><h3 id="current-face-name">Top face</h3><p id="current-face-hint">Select a color and tap a sticker to edit.</p></div></div>
+        <div class="editor-row">
+          <div id="active-face" class="editor-grid" aria-label="Sticker editor"></div>
+          <div class="editor-controls">
+            <div id="palette" class="palette" aria-label="Sticker colors"></div>
+            <button class="button button-outline save-button" id="save-face" type="button"><svg class="icon"><use href="#icon-check"/></svg><span id="save-face-label">Save face</span></button>
+          </div>
+        </div>
+        <div id="review-status" class="feedback" role="status" aria-live="polite" hidden></div>
+        <button class="button button-primary solve-button" id="solve-button" type="button" disabled><span id="solve-button-label">Solve puzzle</span><svg class="icon"><use href="#icon-arrow"/></svg></button>
+      </section>
+    </div>
+
+    <section id="solution-panel" class="panel solution-panel" aria-labelledby="solution-heading" hidden>
+      <div class="panel-header">
+        <div class="panel-title"><span class="panel-icon"><svg class="icon"><use href="#icon-spark"/></svg></span><div><h2 id="solution-heading">Solution</h2><p id="solution-subtitle"></p></div></div>
+        <span class="count-badge" id="solution-count"></span>
+      </div>
+      <div class="solution-body">
+        <div class="solution-preview">
+          <div id="solution-face" class="editor-grid"></div>
+          <h3 id="solution-face-label"></h3>
+        </div>
+        <div class="solution-detail">
+          <div id="solution-current" class="move-current"></div>
+          <p id="solution-description" aria-live="polite"></p>
+          <div id="solution-moves" class="solution-moves" aria-label="Solution moves"></div>
+        </div>
+      </div>
+      <div class="solution-actions">
+        <button class="button button-quiet" id="solution-back" type="button"><svg class="icon"><use href="#icon-left"/></svg>Back to faces</button>
+        <div>
+          <button class="button button-outline" id="solution-previous" type="button"><svg class="icon"><use href="#icon-left"/></svg>Previous</button>
+          <button class="button button-primary" id="solution-next" type="button">Next move <svg class="icon"><use href="#icon-arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
+    <div class="dialog-header"><div class="panel-title"><span class="panel-icon"><svg class="icon"><use href="#icon-help"/></svg></span><h2 id="help-title">How to scan</h2></div>
+      <form method="dialog"><button class="button button-quiet icon-button" aria-label="Close scanning help"><svg class="icon"><use href="#icon-x"/></svg></button></form>
+    </div>
+    <div id="help-content" class="help-content">
+      <p>Use even lighting and hold one face flat inside the guide. Capture it, check each sticker in Face review, then save the face.</p>
+      <p>Keep your starting orientation in mind as you turn the puzzle to scan the next face.</p>
+    </div>
+    <form method="dialog" class="dialog-actions"><button class="button button-primary">Done</button></form>
+  </dialog>
+  <dialog id="reset-dialog" class="dialog" aria-labelledby="reset-title">
+    <div class="dialog-header"><div class="panel-title"><span class="panel-icon"><svg class="icon"><use href="#icon-reset"/></svg></span><h2 id="reset-title">Reset puzzle?</h2></div></div>
+    <p>Any captured faces, edits, and solution steps will be cleared.</p>
+    <form method="dialog" class="dialog-actions">
+      <button class="button button-outline" value="cancel" autofocus>Cancel</button>
+      <button class="button button-primary" value="reset">Reset puzzle</button>
+    </form>
+  </dialog>
+</body>
+</html>

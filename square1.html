@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b111e">
+  <meta name="description" content="Capture Square-1 stickers and solve your shape-shifting puzzle one move at a time.">
+  <title>Square-1 · CubeLab</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./square1.css">
+  <script type="module" src="./square1.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark sq1-home" href="./" aria-label="CubeLab puzzle selection"><img src="./assets/favicon.svg" alt="" width="37" height="37"><span>Cube<span class="brand-accent">Lab</span></span></a>
+      <div class="topbar-actions">
+        <a class="button button-quiet sq1-link" href="./">All puzzles</a>
+        <button class="button button-outline reset-button" type="button" id="sq-reset">Reset</button>
+      </div>
+    </div>
+  </header>
+  <main class="page sq1-page">
+    <section class="page-intro" aria-labelledby="sq-title">
+      <div>
+        <h1 id="sq-title">Square-1<span>.</span></h1>
+        <p>Capture each piece in order, then follow the moves back to a cube.</p>
+      </div>
+      <button type="button" class="button button-quiet sq1-help" id="sq-help">How to scan</button>
+    </section>
+
+    <div class="workspace sq1-workspace">
+      <section class="panel scanner-panel" aria-labelledby="sq-scanner-title">
+        <div class="panel-header">
+          <div class="panel-title"><span class="panel-icon sq1-scan-icon" aria-hidden="true"></span><div><h2 id="sq-scanner-title">Sticker scanner</h2><p>One sticker at a time</p></div></div>
+          <div class="segmented" role="group" aria-label="Sticker entry mode">
+            <button type="button" id="sq-camera-mode" aria-pressed="true">Camera</button>
+            <button type="button" id="sq-manual-mode" aria-pressed="false">Manual</button>
+          </div>
+        </div>
+        <div class="scan-stage sq1-stage" id="sq-stage">
+          <div class="sq1-stage-art" aria-hidden="true">
+            <div class="sq1-stage-ring"></div>
+          </div>
+          <video id="camera-video" autoplay muted playsinline aria-label="Live camera view"></video>
+          <div class="scan-grid sq1-spot" id="sq-target" aria-hidden="true"><span class="scan-cell" data-scan-cell></span></div>
+          <div class="camera-indicator"><i></i><span id="sq-camera-state" role="status">Camera off</span></div>
+          <div class="manual-stage">
+            <strong>Enter colors by hand</strong>
+            <p>Choose each sticker’s color from the piece editor.</p>
+          </div>
+        </div>
+        <div id="sq-camera-feedback" class="feedback" role="status" hidden></div>
+        <div class="scanner-controls sq1-scanner-controls">
+          <div class="scan-instruction"><p id="sq-scan-instruction">Choose a sticker in the editor, center it in the guide, and capture its color.</p></div>
+          <div class="scanner-actions">
+            <button type="button" class="button button-outline" id="sq-example">Try example</button>
+            <button type="button" class="button button-primary" id="sq-camera">Start camera</button>
+            <button type="button" class="button button-primary" id="sq-capture" hidden>Capture sticker</button>
+          </div>
+        </div>
+        <details class="sq1-details">
+          <summary>Color reference</summary>
+          <p>Use the original middle layer to identify the side colors. Face the short end of the left middle piece toward you. Its broad outside panel is the left color. The other half’s broad outside panel is the right color.</p>
+          <div class="sq1-reference" id="sq-reference"></div>
+        </details>
+      </section>
+
+      <section class="panel review-panel sq1-review" aria-labelledby="sq-review-title">
+        <div class="panel-header">
+          <div class="panel-title"><span class="panel-icon sq1-piece-icon" aria-hidden="true"></span><div><h2 id="sq-review-title">Piece review</h2><p id="sq-total" aria-live="polite">0 of 16 pieces</p></div></div>
+          <div class="segmented" role="group" aria-label="Choose a layer">
+            <button type="button" id="sq-top" aria-pressed="true">Top</button>
+            <button type="button" id="sq-bottom" aria-pressed="false">Bottom</button>
+          </div>
+        </div>
+        <div class="sq1-layer-preview">
+          <div class="sq1-ring" id="sq-ring" role="img" aria-label="Top layer progress diagram"></div>
+          <div class="sq1-layer-copy"><span class="count-badge" id="sq-count">0 of 12 sectors</span><p id="sq-orientation">Start at the far end of the cut. Enter pieces counterclockwise.</p><button type="button" class="button button-quiet" id="sq-add">Add piece</button></div>
+        </div>
+        <div class="sq1-piece-list" id="sq-pieces" aria-label="Pieces already added"></div>
+        <div class="review-divider"></div>
+        <div class="editor-heading sq1-editor-heading">
+          <h3 id="sq-piece-title">Add a piece</h3>
+          <div class="segmented" role="group" aria-label="Piece width">
+            <button type="button" id="sq-edge" aria-pressed="true">Narrow edge</button>
+            <button type="button" id="sq-corner" aria-pressed="false">Wide corner</button>
+          </div>
+        </div>
+        <div class="sq1-stickers" id="sq-stickers" aria-label="Sticker to color"></div>
+        <p class="sq1-corner-order" id="sq-corner-order" hidden>Enter the side stickers in counterclockwise order along this layer.</p>
+        <div class="palette sq1-palette" id="sq-palette" aria-label="Sticker colors"></div>
+        <div class="sq1-piece-actions">
+          <button type="button" class="button button-quiet" id="sq-remove" hidden>Remove</button>
+          <button type="button" class="button button-outline" id="sq-save" disabled>Add piece</button>
+        </div>
+        <div class="review-divider"></div>
+        <div class="sq1-equator">
+          <label for="sq-equator">The two middle stickers facing you</label>
+          <select id="sq-equator">
+            <option value="">Choose middle state</option>
+            <option value="same">Match</option>
+            <option value="different">Are different</option>
+          </select>
+        </div>
+        <p id="sq-review-feedback" class="feedback" role="status" hidden></p>
+        <button type="button" class="button button-primary solve-button" id="sq-solve" disabled>Solve puzzle<span aria-hidden="true">→</span></button>
+      </section>
+    </div>
+
+    <section class="panel solution-panel" id="sq-solution" aria-labelledby="sq-solution-title" hidden>
+      <div class="panel-header">
+        <div class="panel-title"><span class="panel-icon sq1-piece-icon" aria-hidden="true"></span><div><h2 tabindex="-1" id="sq-solution-title">Solution</h2><p>Keep your original grip for every move.</p></div></div>
+        <span class="count-badge" id="sq-solution-count"></span>
+      </div>
+      <div class="solution-body sq1-solution-body">
+        <div class="solution-preview">
+          <div class="sq1-solution-rings">
+            <div><div id="sq-solved-top" class="sq1-ring" role="img" aria-label="Top layer"></div><h3>Top</h3></div>
+            <div><div id="sq-solved-bottom" class="sq1-ring" role="img" aria-label="Bottom layer"></div><h3>Bottom</h3></div>
+          </div>
+        </div>
+        <div class="solution-detail">
+          <div id="sq-current-move" class="move-current"></div>
+          <p id="sq-move-guide" aria-live="polite"></p>
+          <div id="sq-moves" class="solution-moves" aria-label="Solution moves"></div>
+        </div>
+      </div>
+      <div class="solution-actions">
+        <button type="button" class="button button-quiet" id="sq-back">← Back to pieces</button>
+        <div>
+          <button type="button" class="button button-outline" id="sq-prev">Previous</button>
+          <button type="button" class="button button-primary" id="sq-next">Next move</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="sq-help-dialog" class="dialog" aria-labelledby="sq-help-title">
+    <div class="dialog-header"><div class="panel-title"><h2 id="sq-help-title">How to scan Square-1</h2></div></div>
+    <div class="help-content">
+      <ol>
+        <li>Hold the cut front-to-back. Face the short end of the left middle piece toward you. Align both layers with the cut before recording pieces.</li>
+        <li>For the top layer, look straight down. Start at the <strong>far end</strong> of the cut and record pieces <strong>counterclockwise</strong>, starting to the left of the cut.</li>
+        <li>For the bottom layer, tilt the puzzle end-over-end so the left half stays left. Start at the <strong>near end</strong> of the cut and record pieces <strong>counterclockwise</strong>, starting to the right of the cut.</li>
+        <li>Choose a narrow edge or wide corner each time. Record the flat sticker, then the side stickers in the same counterclockwise order. Center one sticker at a time in the camera guide, or choose its color by hand.</li>
+        <li>Return to the original grip, compare the two front middle stickers, and select whether they match. Adjust the color reference to match your puzzle before solving.</li>
+      </ol>
+    </div>
+    <form method="dialog" class="dialog-actions"><button class="button button-primary">Done</button></form>
+  </dialog>
+  <dialog id="sq-confirm-dialog" class="dialog" aria-labelledby="sq-confirm-title">
+    <div class="dialog-header"><div class="panel-title"><h2 id="sq-confirm-title">Reset Square-1?</h2></div></div>
+    <p id="sq-confirm-message">The pieces you entered will be cleared.</p>
+    <form method="dialog" class="dialog-actions">
+      <button class="button button-outline" value="cancel" autofocus>Cancel</button>
+      <button class="button button-primary" id="sq-confirm" value="confirm">Reset</button>
+    </form>
+  </dialog>
+</body>
+</html>

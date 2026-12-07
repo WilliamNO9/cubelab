@@ -1,0 +1,3 @@
+The NxN facelet model, 4×4 reduction worker and lookup tables, table-pack loader, and gullicube worker come from [Cube Solver Lab](https://github.com/neichen/cube-solver/tree/1e8fa85acd1012e0a7d01616990e7be39ba21028) under the included MIT license. CubeLab adapted module imports and paths for its static server. The gullicube worker loads the small fast-solver tables first and downloads additional tables only when it retries in quality mode.
+
+The 4×4 worker uses the same MIT-licensed Cube.js fork as that upstream worker, including its search deadline support. See `cubejs-LICENSE`. The WebAssembly binary and fast tables retain their [original gullicube terms](gullicube/NOTICE.md).
